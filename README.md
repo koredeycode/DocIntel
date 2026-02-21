@@ -103,14 +103,17 @@ The system is built on **FastAPI** leveraging modern Python asynchronous feature
   Given the scope of the project, introducing external dependencies like Redis and Celery would drastically increase operational complexity. An `asyncio.Queue` paired with a background worker injected into the FastAPI `lifespan` achieves highly concurrent, non-blocking processing entirely within the single Python process space.
   *State Persistence Recovery:* Since the queue is held in memory, the system pull data from the SQLite database on startup for any tasks marked as `pending` or `processing` and re-queues them, ensuring no processing tasks get permanently lost on server restarts.
 
-- **Persistence (SQLite via `aiosqlite`):**
+- **Persistence (SQLite via [`aiosqlite`](https://github.com/omnilib/aiosqlite)):**
   A local SQLite database provides sufficient persistence for tracking document metadata and analysis results. Using `aiosqlite` ensures that database queries are fully non-blocking and awaitable.
 
-- **Streaming (`sse-starlette` via `asyncio.Queue`):**
+- **Streaming ([`sse-starlette`](https://github.com/sysid/sse-starlette) via `asyncio.Queue`):**
   Server-Sent Events (SSE) provide a lighter, unidirectional alternative to WebSockets. Because the client only needs to *listen* for status updates (and not send rapid bidirectional data), SSE was chosen to minimize handshake overhead and cleanly distribute status changes across multiple browser tabs simultaneously.
 
 - **Prompt Truncation & System Injection:**
   The AI integration separates instructions (System Prompt) and data payload (User Prompt). By doing this, malicious or anomalous characters inside uploaded text (like rogue curly braces) don't crash Python's `str.format()` methods. Texts are gracefully truncated at 100,000 characters to avoid hitting token limits.
+
+- **OpenAI Beta Structured Outputs (`client.beta.chat.completions.parse`):**
+  I used the `client.beta` namespace rather than the standard `client.chat` because parsing responses directly into Pydantic models via `.parse()` is a newly released capability in the OpenAI Python SDK. This beta feature leverages the new "Structured Outputs" API flag at the protocol level, mathematically guaranteeing that the model returns JSON matching the exact schema of our `AnalysisResult` Pydantic class without requiring manual regex or JSON-repair workarounds.
 
 ---
 

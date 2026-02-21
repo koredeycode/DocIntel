@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  docintel:
+    build: .
+    container_name: docintel-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./.env:/app/.env
+      # Persist database and uploads on the host machine
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+    environment:
+      - PORT=8000
+    restart: unless-stopped
