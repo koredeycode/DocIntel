@@ -1,6 +1,6 @@
 # Default environment variables
 PORT ?= 8000
-HOST ?= 127.0.0.0
+HOST ?= localhost
 PYTHON = ./venv/bin/python
 PIP = ./venv/bin/pip
 UVICORN = ./venv/bin/uvicorn

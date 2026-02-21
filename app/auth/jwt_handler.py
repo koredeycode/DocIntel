@@ -33,6 +33,8 @@ async def verify_token(token: str = Depends(oauth2_scheme)):
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:
+        print("Verifying token")
+        print(token)
         payload = jwt.decode(
             token,
             settings.JWT_SECRET,
