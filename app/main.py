@@ -58,6 +58,16 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+# Mount static files to serve the frontend UI
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+@app.get("/", include_in_schema=False)
+async def serve_frontend():
+    from fastapi.responses import FileResponse
+    return FileResponse("static/index.html")
+
+
+
 
 @app.middleware("http")
 async def log_requests(request, call_next):

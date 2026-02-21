@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocIntel Studio</title>
+    <!-- Google Fonts for Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Authentication Overlay -->
+    <div id="auth-overlay" class="overlay">
+        <div class="auth-card">
+            <h2>DocIntel Studio</h2>
+            <p>Enter your admin credentials to access the document pipeline.</p>
+            <form id="login-form">
+                <input type="text" id="username" placeholder="Username" required autocomplete="username">
+                <input type="password" id="password" placeholder="Password" required autocomplete="current-password">
+                <button type="submit" id="login-btn">Authenticate</button>
+                <p id="login-error" class="error-msg"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <main id="app-dashboard" style="display: none;">
+        <header>
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <h1>DocIntel</h1>
+            </div>
+            <div class="user-menu">
+                <span class="status-indicator online"></span>
+                <span>System Online</span>
+                <button id="logout-btn" class="text-btn">Log Out</button>
+            </div>
+        </header>
+
+        <div class="container layout-grid">
+            
+            <!-- Left Panel: Upload & Queue -->
+            <aside class="panel">
+                <div class="panel-header">
+                    <h2>Ingestion Pipeline</h2>
+                </div>
+                
+                <div class="upload-zone" id="drop-zone">
+                    <input type="file" id="file-input" multiple accept=".txt,.pdf" style="display: none;">
+                    <div class="upload-icon">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    </div>
+                    <h3>Upload Documents</h3>
+                    <p>Drag and drop PDF or TXT files here, or click to browse</p>
+                    <button class="upload-btn" id="browse-btn">Browse Files</button>
+                </div>
+
+                <div class="queue-section">
+                    <div class="section-flex">
+                        <h3>Processing Queue</h3>
+                        <button id="refresh-queue-btn" class="icon-btn" title="Refresh list">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                        </button>
+                    </div>
+                    <ul class="document-list" id="queue-list">
+                        <!-- Items injected dynamically -->
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Right Panel: Analysis Stream & Details -->
+            <section class="panel main-content">
+                <div class="panel-header">
+                    <h2>Analysis Intelligence</h2>
+                    <div class="stream-status" id="sse-status" title="Connecting to Event Stream...">
+                        <span class="pulse-dot red"></span> Letent Stream
+                    </div>
+                </div>
+
+                <div id="welcome-state" class="empty-state">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="empty-icon"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                    <h3>No Document Selected</h3>
+                    <p>Upload a new file or click on an existing document in the queue to view its AI insights.</p>
+                </div>
+
+                <div id="analysis-state" class="analysis-view" style="display: none;">
+                    <div class="analysis-header">
+                        <div>
+                            <h2 id="view-filename" class="gradient-text">document.pdf</h2>
+                            <div class="meta-tags">
+                                <span class="tag" id="view-size">2.4 MB</span>
+                                <span class="tag" id="view-date">Today at 4:30 PM</span>
+                                <span class="status-badge" id="view-status">Completed</span>
+                            </div>
+                        </div>
+                        <button id="delete-doc-btn" class="danger-icon-btn" title="Delete Document">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                        </button>
+                    </div>
+
+                    <div id="processing-overlay" class="loading-state">
+                        <div class="spinner"></div>
+                        <h3 id="live-processing-status">AI Model Analyzing Document...</h3>
+                        <p>Real-time telemetry event streaming via SSE.</p>
+                    </div>
+
+                    <div id="results-content" class="results-container">
+                        
+                            <div class="result-card full-width">
+                                <h3>Executive Summary</h3>
+                                <p id="result-summary" class="summary-text"></p>
+                            </div>
+                            
+                            <div class="result-card full-width">
+                                <h3>Sentiment & Context</h3>
+                                <div class="sentiment-meter">
+                                    <span id="result-sentiment" class="sentiment-badge">Neutral</span>
+                                </div>
+                            </div>
+
+                            <div class="result-card full-width">
+                                <h3>Key Themes</h3>
+                                <ul id="result-topics" class="topic-list">
+                                    <!-- List items injected -->
+                                </ul>
+                            </div>
+
+                        <div class="result-card full-width">
+                            <h3>Actionable Intelligence</h3>
+                            <ul id="result-actions" class="action-list">
+                                <!-- List items injected -->
+                            </ul>
+                        </div>
+
+                        <div class="result-card full-width bg-darker">
+                            <h3>Raw Text Extraction</h3>
+                            <pre id="result-raw-text" class="raw-text-block"></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
