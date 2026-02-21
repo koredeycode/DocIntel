@@ -1,4 +1,4 @@
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from pathlib import Path
 
 
@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     DEBUG: bool = False
 
     # Auth
+    ADMIN_USERNAME: str = "admin"
+    ADMIN_PASSWORD: str = "secret"
     JWT_SECRET: str = "some-secret-key"
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRATION_MINUTES: int = 60
@@ -28,8 +30,7 @@ class Settings(BaseSettings):
     LOG_DIR: Path = Path("logs")
     LOG_LEVEL: str = "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
 
-    class Config:
-        env_file = ".env"
+    model_config = SettingsConfigDict(env_file=".env")
 
 
 settings = Settings()
